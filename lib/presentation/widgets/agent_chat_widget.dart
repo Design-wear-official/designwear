@@ -12,6 +12,7 @@ import '../../services/ai/ai_service.dart' show AiService, TrendsInfo;
 import '../../services/ai/ai_usage_service.dart';
 import '../../services/ai/layers.dart' show LayerJob;
 import 'ai_allowance_chip.dart';
+import 'a2ui_reply.dart';
 import 'ai_image_attachment_widget.dart';
 
 class AgentChatWidget extends StatefulWidget {
@@ -110,6 +111,7 @@ class _AgentChatWidgetState extends State<AgentChatWidget> {
           'preview': response.previewBase64,
           'size': response.updatedDesign?.size,
           'fit': response.updatedDesign?.fit,
+          'ui': response.ui,
         });
       });
       _scrollToBottom();
@@ -338,6 +340,17 @@ class _AgentChatWidgetState extends State<AgentChatWidget> {
                                             : 'Size ${msg['size']}',
                                       ),
                                     ),
+                                  ),
+                                // Buttons from the assistant, on the newest answer only (older ones are stale).
+                                if (a2uiEnabled &&
+                                    msg['ui'] is List &&
+                                    index == _messages.length - 1 &&
+                                    !_isLoading)
+                                  A2uiReply(
+                                    key: ValueKey('a2ui-$index'),
+                                    messages: (msg['ui'] as List)
+                                        .cast<Map<String, Object?>>(),
+                                    onChoose: _handleSubmitted,
                                   ),
                                 if (msg['trends'] is TrendsInfo)
                                   _TrendsSources(

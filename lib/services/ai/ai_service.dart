@@ -154,6 +154,7 @@ class DesignAgentReply {
     this.design,
     this.trends,
     this.art,
+    this.ui,
   });
   final String text;
   final Map<String, Object?>? design;
@@ -164,6 +165,9 @@ class DesignAgentReply {
 
   /// Set when the answer drew on the server's web search for trends.
   final TrendsInfo? trends;
+
+  /// A2UI messages (already checked by the server) for buttons under the text; null when there are none.
+  final List<Map<String, Object?>>? ui;
 }
 
 /// Where trend ideas came from: the day of the search and the pages it used.
