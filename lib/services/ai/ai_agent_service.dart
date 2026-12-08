@@ -255,7 +255,6 @@ class AIAgentService {
           trends: reply.trends,
           previewBase64: preview,
           layerJob: art.job,
-          ui: reply.ui,
         );
       }
       if (art.layers.isNotEmpty) {
@@ -272,14 +271,9 @@ class AIAgentService {
           trends: reply.trends,
           previewBase64: preview,
           layerJob: art.job,
-          ui: reply.ui,
         );
       }
-      return AgentResponse(
-        text: reply.text + refusal,
-        trends: reply.trends,
-        ui: reply.ui,
-      );
+      return AgentResponse(text: reply.text + refusal, trends: reply.trends);
     } on AiUnavailable catch (e) {
       return AgentResponse(text: '$e');
     } on AiFailure catch (e) {
@@ -312,15 +306,11 @@ class AgentResponse {
   /// The print-layers job the pictures came from (mock-up views, contact sheet), when there was one.
   final LayerJob? layerJob;
 
-  /// A2UI messages for buttons under the text (see a2ui_reply.dart); null when there are none.
-  final List<Map<String, Object?>>? ui;
-
   AgentResponse({
     required this.text,
     this.updatedDesign,
     this.trends,
     this.previewBase64,
     this.layerJob,
-    this.ui,
   });
 }

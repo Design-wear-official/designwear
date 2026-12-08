@@ -199,6 +199,9 @@ Future<void> main() async {
 /// Lets code outside the widget tree (a push arriving) show a banner.
 final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
+/// Build with `--dart-define=DEMO=true` to show the demo-mode header.
+const _demoMode = bool.fromEnvironment('DEMO');
+
 class DesignWearApp extends StatelessWidget {
   const DesignWearApp({super.key});
 
@@ -229,14 +232,44 @@ class DesignWearApp extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const ErrorScreen.notFound()),
       builder: (context, child) {
         final label = getModeLabel();
-        if (label == null || child == null) {
-          return child ?? const SizedBox.shrink();
+        Widget app = child ?? const SizedBox.shrink();
+        if (label != null && child != null) {
+          app = Banner(
+            message: label,
+            location: BannerLocation.topEnd,
+            color: Colors.red.shade700,
+            child: child,
+          );
         }
-        return Banner(
-          message: label,
-          location: BannerLocation.topEnd,
-          color: Colors.red.shade700,
-          child: child,
+        if (!_demoMode) return app;
+        // Demo mode: a strip across the top, separate from everything else.
+        return Column(
+          children: [
+            Material(
+              color: Colors.orange.shade700,
+              child: SafeArea(
+                bottom: false,
+                child: const SizedBox(
+                  key: ValueKey('demo-mode-header'),
+                  width: double.infinity,
+                  height: 28,
+                  child: Center(
+                    child: Text(
+                      'DEMO MODE',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: app),
+          ],
         );
       },
       home: const HomeScreen(),

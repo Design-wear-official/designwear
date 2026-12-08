@@ -126,10 +126,6 @@ class RemoteAiService implements AiService {
         art: (j['art'] as String?)?.trim().isEmpty ?? true
             ? null
             : (j['art'] as String).trim(),
-        ui: [
-          for (final m in (j['ui'] as List? ?? const []))
-            if (m is Map) m.cast<String, Object?>(),
-        ].nonEmpty,
         trends: t == null
             ? null
             : TrendsInfo(
@@ -244,8 +240,4 @@ class RemoteAiService implements AiService {
       throw AiFailure(e.message);
     }
   }
-}
-
-extension on List<Map<String, Object?>> {
-  List<Map<String, Object?>>? get nonEmpty => isEmpty ? null : this;
 }
