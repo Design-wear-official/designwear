@@ -9,6 +9,11 @@ on:
     branches: [main]
     paths-ignore: ["**.md"]
   workflow_dispatch:
+    inputs:
+      demo:
+        description: "Demo build: shows the DEMO MODE header and deploys a Vercel preview URL, not production"
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-web
@@ -71,7 +76,12 @@ jobs:
           printf '# CI placeholder\n' > .env.local
 
       - run: flutter pub get
-      - run: flutter build web --release --dart-define=FLAVOR=external
+      # A pushed build is always production, without the demo header. A manual run with
+      # "demo" ticked builds with DEMO=true and is deployed as a preview (see below).
+      - name: Build web
+        env:
+          DEMO: ${{ inputs.demo && 'true' || 'false' }}
+        run: flutter build web --release --dart-define=FLAVOR=external --dart-define=DEMO=$DEMO
 
       # robots.txt, sitemap.xml and the page's link-preview tags need the site's own
       # address. Set the repository variable SITE_URL when you move to a custom domain.
@@ -92,18 +102,28 @@ jobs:
       # Deployed from a copy outside the git checkout. Otherwise the CLI attaches the
       # commit author, and Vercel blocks the deploy when that GitHub account is not a
       # member of the Vercel team. The token is read from VERCEL_TOKEN.
-      - name: Deploy build/web to Vercel (production)
+      - name: Deploy build/web to Vercel (production, or a preview for a demo build)
+        env:
+          DEMO: ${{ inputs.demo && 'true' || 'false' }}
         run: |
           site="$RUNNER_TEMP/site"
           mkdir -p "$site"
           cp -r build/web/. "$site"
           cd "$site"
-          npx --yes vercel@65.5.0 deploy --prod --yes
+          if [ "$DEMO" = "true" ]; then
+            url="$(npx --yes vercel@65.5.0 deploy --yes)"
+            echo "Demo preview: $url"
+            echo "### Demo preview" >> "$GITHUB_STEP_SUMMARY"
+            echo "$url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            npx --yes vercel@65.5.0 deploy --prod --yes
+          fi
 
       # Says plainly whether the public address serves this build. If it does not,
       # the domain is attached to a different Vercel project than VERCEL_PROJECT_ID
       # (or the deployment is behind Vercel's login protection).
       - name: Check the live site serves this build
+        if: ${{ !inputs.demo }}
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://designwear-tawny.vercel.app' }}
         run: |
